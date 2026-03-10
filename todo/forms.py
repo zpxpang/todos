@@ -8,6 +8,7 @@ from todo.extensions import db
 class RegisterForm(FlaskForm):
   username = StringField(label='Username', validators=[DataRequired(), Length(max=20, min=4)])
   email = EmailField(label='Email', validators=[DataRequired(), Email()])
+  email = EmailField(label='Email Address', validators=[DataRequired(), Email()])
   password = PasswordField(label='Password', validators=[DataRequired()])
   confirm_password = PasswordField(label='Confirm Password', validators=[DataRequired(), EqualTo('password')])
 
@@ -17,12 +18,12 @@ class RegisterForm(FlaskForm):
     user = db.session.scalar(db.select(User).where(User.username==username.data))
     if user:
       raise ValidationError('That username is taken. Please choose different one!')
-    
+
   def validate_email(self, email):
     user = db.session.scalar(db.select(User).where(User.email==email.data))
     if user:
       raise ValidationError('That email is taken. Please choose different one!')
-    
+
 class LoginForm(FlaskForm):
   username = StringField(label='Username', validators=[DataRequired(), Length(min=4, max=20)])
   password = PasswordField(label='Password', validators=[DataRequired()])
@@ -36,11 +37,12 @@ class UpdateAccountForm(FlaskForm):
   email = EmailField(label='Email', validators=[DataRequired(), Email()], render_kw={'readonly':'readonly'})
   fullname = StringField(label='Fullname')
   avatar = FileField(label='Update Profile Avatar', validators=[FileAllowed(['jpg', 'png'])])
+  fullname = StringField(label='Fullname', render_kw={'placeholder':'Enter Fullname'})
+  avatar = FileField(label='Update Profile Avatar', validators=[FileAllowed(['jpg', 'jpeg', 'png'])])
 
   submit = SubmitField(label='Update Account')
+  submit = SubmitField(label='Update Account')  
 
 class TaskForm(FlaskForm):
   task = StringField(label='Task', validators=[DataRequired(), Length(min=4, max=50)], 
                      render_kw={'placeholder': 'Enter your Task'})
-  
-  submit = SubmitField(label='Add New Task')
